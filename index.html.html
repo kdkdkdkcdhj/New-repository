@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高转化标题生成器</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f7f9fc; color: #333; max-width: 800px; margin: 40px auto; padding: 20px; }
+        h1 { text-align: center; color: #1a1a1a; font-size: 24px;}
+        .card { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        h3 { font-size: 16px; margin-top: 0; color: #555; }
+        .tags-container { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .tag { padding: 8px 16px; background: #edf2f7; border-radius: 20px; cursor: pointer; font-size: 14px; transition: 0.2s; user-select: none; border: 1px solid transparent; }
+        .tag.active { background: #3182ce; color: white; box-shadow: 0 2px 4px rgba(49, 130, 206, 0.3); }
+        .btn { display: block; width: 100%; padding: 14px; background: #1a202c; color: white; text-align: center; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn:hover { background: #2d3748; }
+        .result-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #edf2f7; font-size: 15px; }
+        .result-item:last-child { border-bottom: none; }
+        .copy-btn { padding: 6px 12px; background: #e2e8f0; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; color: #4a5568; }
+        .copy-btn:hover { background: #cbd5e0; }
+    </style>
+</head>
+<body>
+
+    <h1>✨ 高转化标题生成器</h1>
+    
+    <div class="card">
+        <h3>1. 痛点/状态</h3>
+        <div class="tags-container" id="group1"></div>
+        
+        <h3>2. 人群/身份</h3>
+        <div class="tags-container" id="group2"></div>
+        
+        <h3>3. 核心动作</h3>
+        <div class="tags-container" id="group3"></div>
+        
+        <h3>4. 真实结果</h3>
+        <div class="tags-container" id="group4"></div>
+        
+        <button class="btn" onclick="generateTitles()">一键生成标题</button>
+    </div>
+
+    <div class="card" id="results" style="display: none;">
+        <h3>生成结果（点击复制）</h3>
+        <div id="result-list"></div>
+    </div>
+
+    <script>
+        const words = {
+            group1: ["停止内耗", "被严重低估", "少走弯路", "告别焦虑", "极简", "清醒", "底层逻辑", "打破信息差"],
+            group2: ["普通人", "一人公司", "新手自媒体", "i人", "搞钱女孩", "自由职业", "下班后", "数字游民"],
+            group3: ["核心SOP", "保姆级拆解", "野蛮生长", "复盘", "高效搞定", "闭眼入", "快速跑通", "实操指南"],
+            group4: ["附Notion模板", "亲测有效", "从0到1", "涨粉密码", "变现思路", "全干货", "搞定下班", "搞钱闭环"]
+        };
+
+        // 初始化标签
+        function initTags() {
+            Object.keys(words).forEach(groupId => {
+                const container = document.getElementById(groupId);
+                words[groupId].forEach(word => {
+                    const tag = document.createElement('div');
+                    tag.className = 'tag';
+                    tag.innerText = word;
+                    tag.onclick = () => tag.classList.toggle('active');
+                    container.appendChild(tag);
+                });
+            });
+        }
+
+        // 获取选中的词，如果没有选中则随机拿一个
+        function getSelectedWords(groupId) {
+            const activeTags = document.querySelectorAll(`#${groupId} .tag.active`);
+            if (activeTags.length > 0) {
+                return Array.from(activeTags).map(t => t.innerText);
+            }
+            const allWords = words[groupId];
+            return [allWords[Math.floor(Math.random() * allWords.length)]];
+        }
+
+        function generateTitles() {
+            const g1 = getSelectedWords('group1');
+            const g2 = getSelectedWords('group2');
+            const g3 = getSelectedWords('group3');
+            const g4 = getSelectedWords('group4');
+
+            const templates = [
+                (w1, w2, w3, w4) => `${w1}！${w2}必看的${w3}，${w4}。`,
+                (w1, w2, w3, w4) => `别再盲目摸索了！${w1}的${w3}，${w2}请查收。`,
+                (w1, w2, w3, w4) => `${w1}法则：${w2}如何做到${w3}？${w4}。`,
+                (w1, w2, w3, w4) => `${w3}公开：${w2}掌握这几点，轻松实现${w4}！`,
+                (w1, w2, w3, w4) => `${w2}福音！拒绝焦虑，这份${w1}的${w3}请拿走！`
+            ];
+
+            const results = [];
+            for (let i = 0; i < 5; i++) {
+                const w1 = g1[Math.floor(Math.random() * g1.length)];
+                const w2 = g2[Math.floor(Math.random() * g2.length)];
+                const w3 = g3[Math.floor(Math.random() * g3.length)];
+                const w4 = g4[Math.floor(Math.random() * g4.length)];
+                const template = templates[Math.floor(Math.random() * templates.length)];
+                results.push(template(w1, w2, w3, w4));
+            }
+
+            const resultList = document.getElementById('result-list');
+            resultList.innerHTML = '';
+            results.forEach(text => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.innerHTML = `
+                    <span>${text}</span>
+                    <button class="copy-btn" onclick="copyText(this, '${text}')">复制</button>
+                `;
+                resultList.appendChild(item);
+            });
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function copyText(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = '已复制!';
+                btn.style.background = '#48bb78';
+                btn.style.color = 'white';
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.background = '#e2e8f0';
+                    btn.style.color = '#4a5568';
+                }, 1500);
+            });
+        }
+
+        initTags();
+    </script>
+</body>
+</html>
